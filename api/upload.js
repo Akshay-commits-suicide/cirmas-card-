@@ -1,5 +1,5 @@
 ﻿import { put, del } from "@vercel/blob";
-import { json, readJson } from "../../lib/api.js";
+import { json, readJson } from "../lib/api.js";
 
 // Uploads an image/video to Vercel Blob and returns its public URL.
 // Body: { filename, contentType, data } where data is a base64 data URL or raw base64.

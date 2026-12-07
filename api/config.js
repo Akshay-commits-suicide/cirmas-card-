@@ -1,4 +1,4 @@
-﻿import { getDb, json, readJson } from "../../lib/api.js";
+﻿import { getDb, json, readJson } from "../lib/api.js";
 
 // Optional: shared prompt config (so master edits persist)
 export default async function handler(req, res) {
