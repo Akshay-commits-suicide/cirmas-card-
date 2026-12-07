@@ -1,0 +1,641 @@
+﻿<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Christmas Human Bingo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column. Players get a 3x3 card; masters also get a Master tab (winners, alerts, prompt editor). Pine + cranberry + gold. */
+:root{
+  --bg:#F2F5F2; --surface:#FFFFFF; --ink:#12231D; --muted:#566660; --line:#D3DDD8;
+  --pine:#14463A; --on-pine:#FFFFFF; --berry:#B3262E; --gold:#D9A93A; --gold-soft:#F7EBC6; --scrim:rgba(8,20,16,.72);
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1815; --surface:#15241F; --ink:#E8EFEB; --muted:#93A59C; --line:#27403A;
+  --pine:#3BA286; --on-pine:#06130F; --berry:#EE7077; --gold:#E3B954; --gold-soft:#3A3217; --scrim:rgba(0,0,0,.7);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1815; --surface:#15241F; --ink:#E8EFEB; --muted:#93A59C; --line:#27403A;
+  --pine:#3BA286; --on-pine:#06130F; --berry:#EE7077; --gold:#E3B954; --gold-soft:#3A3217; --scrim:rgba(0,0,0,.7);
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;
+  padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,8.5vw,44px);line-height:1.02;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1 span{color:var(--berry)}
+h3{font-family:var(--display);font-size:19px;margin:0}
+.lead{margin:6px 0 0;color:var(--muted);max-width:46ch}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;background:var(--pine);color:var(--on-pine)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:transparent;color:var(--berry);border:1.5px solid var(--line)}
+.btn.small{padding:7px 10px;font-size:13px}
+.btn[disabled]{opacity:.55;cursor:default}
+.notice{padding:10px 12px;border-radius:10px;background:var(--gold-soft);font-size:13.5px}
+.stats{display:flex;flex-direction:column;gap:8px}
+.stats .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.count{font-family:var(--display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.count small{font-family:var(--body);font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+.who{color:var(--muted);font-size:13px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);overflow-x:auto}
+.tab{border:0;background:none;padding:9px 12px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-color:var(--berry)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{position:relative;aspect-ratio:1/1.08;min-width:0;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:6px;
+  display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(10.5px,2.9vw,14px);font-weight:500;line-height:1.2;
+  hyphens:auto;overflow-wrap:anywhere;overflow:hidden}
+.tile:hover{border-color:var(--pine)}
+.tile.done{border:2px solid var(--gold);padding:0;color:#fff;background:var(--pine)}
+.tile.done.inline{box-shadow:0 0 0 3px var(--gold)}
+.tile .media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .cap{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 4px;background:linear-gradient(transparent,var(--scrim));font-size:clamp(10px,2.7vw,12px);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .tick{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1b1500;font-size:12px;font-weight:800;display:grid;place-items:center}
+.nomedia{position:absolute;inset:0;display:grid;place-items:center;padding:6px;font-size:11px;color:#fff;opacity:.85}
+.name-form,.panel{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.won{background:var(--gold-soft);border-color:var(--gold)}
+label{font-weight:700;font-size:13.5px}
+input[type=text]{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.rows{display:flex;flex-direction:column;gap:8px}
+.lrow{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
+.lrow .nm{min-width:0;overflow-wrap:anywhere;flex:1}
+.lrow .nm small{display:block;color:var(--muted);font-size:12px}
+.rank{font-family:var(--display);font-weight:800;font-size:17px;min-width:44px;font-variant-numeric:tabular-nums}
+.rank.r1{color:var(--gold)}.rank.r2,.rank.r3{color:var(--berry)}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--gold);color:#1b1500;font-size:11.5px;font-weight:800;margin-left:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0 4px}
+.shot{position:relative;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;overflow:hidden;padding:0;text-align:left;min-width:0}
+.shot .frame{aspect-ratio:1/1;background:var(--line);position:relative}
+.shot .frame>img,.shot .frame>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot p{margin:0;padding:7px 9px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.shot p b{display:block;color:var(--ink);font-size:13px}
+.empty{padding:22px 16px;text-align:center;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--surface)}
+.kpi b{display:block;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.edrow{display:flex;gap:8px;align-items:center}
+.edrow .id{color:var(--muted);font-size:12px;min-width:26px;font-variant-numeric:tabular-nums}
+#modal{position:fixed;inset:0;z-index:50;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--surface);border-radius:18px 18px 0 0;
+  padding:18px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.sheet h2{font-family:var(--display);font-size:22px;margin:0;line-height:1.15;text-wrap:balance}
+.sheet .preview{width:100%;max-height:46vh;object-fit:contain;border-radius:12px;background:#000}
+.pickrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pickrow .btn{padding:10px 6px;font-size:13.5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions .btn{flex:1 1 120px}
+.err{color:var(--berry);font-size:13.5px;font-weight:500}
+.hint{color:var(--muted);font-size:13px;margin:0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--pine);color:var(--on-pine);
+  padding:12px 20px;border-radius:99px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+#alerts{position:fixed;left:0;right:0;top:0;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+.alert{pointer-events:auto;width:100%;max-width:560px;background:var(--pine);color:var(--on-pine);border:2px solid var(--gold);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.alert .arow{display:flex;gap:8px;flex-wrap:wrap}
+.alert .btn{background:var(--gold);color:#1b1500;padding:8px 12px;font-size:13.5px}
+.alert .btn.ghost{background:transparent;color:var(--on-pine);border:1.5px solid var(--on-pine)}
+#victory{position:fixed;inset:0;z-index:85;background:var(--pine);color:var(--on-pine);display:flex;align-items:center;justify-content:center;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));text-align:center}
+.vbox{max-width:520px;display:flex;flex-direction:column;gap:20px;align-items:center}
+.vbox h2{font-family:var(--display);font-weight:800;font-size:clamp(30px,9vw,52px);line-height:1.08;margin:0;text-wrap:balance}
+.vbox h2 span{color:var(--gold);display:block;font-size:1.5em;letter-spacing:.02em}
+.vbox .vname{margin:0;font-weight:700;opacity:.85}
+.vbox .btn{background:var(--gold);color:#1b1500}
+.skeleton{height:280px;border-radius:14px;background:var(--line);opacity:.5}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div id="alerts" hidden></div>
+<div class="wrap" id="app"><div class="skeleton"></div></div>
+<div id="modal" hidden></div>
+<div id="victory" hidden></div>
+<div id="toast" hidden></div>
+<canvas id="fx"></canvas>
+
+<script>
+const DEFAULTS=[
+"Born in December","Has never watched Home Alone","Can sing a Christmas carol","Is wearing something red","Has met Santa at a mall",
+"Loves Christmas cake","Can dance to any song","Has taken part in Secret Santa","Prefers gifts over money","Has travelled outside India",
+"Can speak more than 3 languages","Has decorated a Christmas tree","Is wearing something green","Has watched The Grinch","Has the same birth month as you",
+"Has made a Christmas star at home","Knows every word of Jingle Bells","Has been to Midnight Mass","Has gone carol singing door to door","Has baked a plum cake",
+"Is wearing a Santa hat or festive accessory","Can do their best Ã¢â‚¬Å“Ho ho hoÃ¢â‚¬Â","Has a pet","Has a Christmas playlist","Has re-gifted a present",
+"Has a family Christmas tradition (ask what it is)","Has the same first-name initial as you","Loves hot chocolate","Has watched a Christmas movie this month",
+"Can wrap a gift in under a minute","Is the eldest sibling in their family"
+];
+let PROMPT=new Map(DEFAULTS.map((t,i)=>[i,t])),NEXTID=DEFAULTS.length;
+const ptxt=id=>PROMPT.get(+id)||'';
+const ALLOWED=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'];
+const MAXV=15*1024*1024,MAXB=20*1024*1024;
+const ID32=/^[0-9a-f]{32}$/;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const fmtT=ms=>ms?new Date(ms).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
+let S={ready:false,cfgReady:false,mode:'local',uid:null,admin:false,name:'',card:null,tiles:{},completedAt:null,players:{},
+  tab:'card',note:'',loadNote:'',open:null,q:'',edit:null,editMsg:'',storage:null,alerts:[]};
+let api={db:null,assets:null},M=null,preview={},writeQ=Promise.resolve(),rt;
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const newCard=()=>shuffle([...PROMPT.keys()]).slice(0,9);
+const doneCount=()=>S.card?S.card.filter(id=>S.tiles[id]).length:0;
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const lineCount=(card,tiles)=>Array.isArray(card)&&card.length===9&&tiles?LINES.filter(l=>l.every(i=>tiles[card[i]])).length:0;
+const isDone=p=>!!p&&lineCount(p.card,p.tiles)>=2;
+const cnt=p=>p&&Array.isArray(p.card)&&p.tiles?p.card.filter(id=>p.tiles[id]).length:0;
+const finishMs=p=>p.completedAt||Date.parse(p.updatedAt)||0;
+const doneList=()=>Object.entries(S.players).filter(([,p])=>isDone(p)).sort((a,b)=>finishMs(a[1])-finishMs(b[1]));
+const src=(t,id)=>t&&t.url?t.url:(t&&t.assetId&&ID32.test(t.assetId)?'/_blob/'+t.assetId:(preview[id]?preview[id].url:''));
+
+/* small thumbnails live in the database, so tiles still show when full-size files won't load (some iPhones) */
+let TH={};const thLoaded=new Set();
+const myKey=()=>S.uid||'me';
+const thumbOf=(uid,id)=>TH[uid+'|'+id]||'';
+const okTh=x=>x&&typeof x.d==='string'&&x.d.startsWith('data:image/jpeg;base64,')&&x.d.length<60000;
+function drawThumb(el,w,h){const sc=Math.min(1,180/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));c.getContext('2d').drawImage(el,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.5)}
+async function makeThumb(blob){
+  try{
+    if(blob.type.startsWith('video/'))return await new Promise(res=>{
+      const v=document.createElement('video'),u=URL.createObjectURL(blob);
+      const fin=r=>{try{URL.revokeObjectURL(u)}catch(e){}res(r)};
+      v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+      v.onloadeddata=()=>{try{v.currentTime=0.1}catch(e){fin('')}};
+      v.onseeked=()=>{try{fin(drawThumb(v,v.videoWidth||180,v.videoHeight||180))}catch(e){fin('')}};
+      v.onerror=()=>fin('');setTimeout(()=>fin(''),5000);
+    });
+    const b=await createImageBitmap(blob);return drawThumb(b,b.width,b.height);
+  }catch(e){return ''}
+}
+function loadTh(uid){
+  if(!api.db||!uid||uid===S.uid||thLoaded.has(uid))return;thLoaded.add(uid);
+  api.db.collection('players/'+uid+'/th').get().then(sn=>{sn.docs.forEach(d=>{const x=d.data();if(okTh(x))TH[uid+'|'+d.id]=x.d});render()}).catch(()=>{thLoaded.delete(uid)});
+}
+
+function persist(){
+  const body={_id:S.uid,name:S.name,card:S.card,tiles:S.tiles,completedAt:S.completedAt||null,updatedAt:new Date().toISOString()};
+  if(S.mode==='cloud'){
+    writeQ=writeQ.then(()=>api.db.doc('players/'+S.uid).set(body)).catch(e=>{S.note='Could not save your progress ('+((e&&(e.message||e.code))||'unknown error')+'). Try again.';render()});
+    return writeQ;
+  }
+  if(S.mode==='vercel'){
+    writeQ=writeQ.then(()=>fetch('/api/players',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('save failed')})).catch(e=>{S.note='Could not save your progress. Check your connection and try again.';render()});
+    try{localStorage.setItem('chb-local',JSON.stringify(body))}catch(e){}
+    return writeQ;
+  }
+  try{localStorage.setItem('chb-local',JSON.stringify(body))}catch(e){}
+  return Promise.resolve();
+}
+
+/* keep the card valid when the master edits the prompt list */
+function reconcile(){
+  if(!S.ready||!S.cfgReady)return;
+  if(S.name&&!S.card){S.card=newCard();persist();render();return}
+  if(!S.card)return;
+  const valid=new Set(PROMPT.keys()),seen=new Set();let changed=false;
+  let card=S.card.map(id=>{if(valid.has(id)&&!seen.has(id)){seen.add(id);return id}changed=true;return null});
+  if(changed){const spare=shuffle([...valid].filter(i=>!seen.has(i)));card=card.map(id=>id===null?spare.pop():id).filter(id=>id!==undefined);if(card.length===9)S.card=card;else changed=false}
+  if(lineCount(S.card,S.tiles)<2&&S.completedAt){S.completedAt=null;changed=true}
+  if(changed&&S.name){persist();render()}
+}
+
+/* ---------- render ---------- */
+function tabsHtml(){
+  let h='<nav class="tabs" role="tablist"><button class="tab" role="tab" data-tab="card" aria-selected="'+(S.tab==='card')+'">My card</button>';
+  h+='<button class="tab" role="tab" data-tab="uploads" aria-selected="'+(S.tab==='uploads')+'">'+(S.admin?'All uploads':'My uploads')+'</button>';
+  if(S.admin)h+='<button class="tab" role="tab" data-tab="master" aria-selected="'+(S.tab==='master')+'">Master</button>';
+  return h+'</nav>';
+}
+function render(){
+  const app=$('#app');
+  if(!S.ready||!S.cfgReady){app.innerHTML='<div class="skeleton"></div>'+(S.loadNote?'<p class="hint">'+esc(S.loadNote)+'</p>':'');return}
+  let h='<header><h1>Christmas <span>Human</span> Bingo</h1><p class="lead">Find someone who matches each square. Tap the square, then add a photo or video of the two of you. Complete any 2 lines (rows, columns or diagonals) to win.</p></header>';
+  if(S.note)h+='<div class="notice">'+esc(S.note)+'</div>';
+  const needName=!S.name;
+  if(!needName||S.admin)h+=tabsHtml();
+  if(needName&&(S.tab==='card'||!S.admin)){
+    h+='<form class="name-form" id="nameForm"><label for="nm">What should we call you?</label><input type="text" id="nm" maxlength="40" autocomplete="name" placeholder="Your name" required><button class="btn" type="submit">Get my card</button></form>';
+    app.innerHTML=h;return;
+  }
+  if(S.tab==='card'&&S.card){
+    const n=doneCount(),lc=lineCount(S.card,S.tiles),inl=new Set();
+    LINES.forEach(l=>{if(l.every(i=>S.tiles[S.card[i]]))l.forEach(i=>inl.add(S.card[i]))});
+    h+='<section class="stats"><div class="row"><div class="count">'+lc+'/2<small>lines done â€¢ '+n+'/9 squares</small></div><div class="who">Playing as '+esc(S.name)+'</div></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="9" aria-valuenow="'+n+'"><i style="width:'+(n/9*100)+'%"></i></div></section>';
+    if(lc>=2)h+='<div class="panel won"><b>You completed 2 lines!</b><span>Report to the mic point to claim your victory.</span><button class="btn" data-m="show-victory">Show my victory screen</button></div>';
+    h+='<div class="grid">'+S.card.map(id=>{
+      const t=S.tiles[id];
+      if(!t)return '<button class="tile" data-tile="'+id+'">'+esc(ptxt(id))+'</button>';
+      const s=src(t,id);
+      const th=thumbOf(myKey(),id);
+      const m=th?'<img class="media" alt="" src="'+esc(th)+'">':s?(t.kind==='video'?'<video class="media" src="'+esc(s)+'#t=0.1" muted playsinline preload="metadata"></video>':'<img class="media" alt="" loading="lazy" src="'+esc(s)+'">'):'<span class="nomedia">'+esc(ptxt(id))+'</span>';
+      return '<button class="tile done'+(inl.has(+id)?' inline':'')+'" data-tile="'+id+'" aria-label="'+esc(ptxt(id))+', done with '+esc(t.who)+'">'+m+'<span class="tick">Ã¢Å“â€œ</span><span class="cap">'+esc(t.who)+'</span></button>';
+    }).join('')+'</div><p class="hint">Use a different person for every square.</p>';
+  }else if(S.tab==='uploads')h+=S.admin?adminUploadsHtml():myUploadsHtml();
+  else if(S.tab==='master'&&S.admin)h+=masterHtml();
+  app.innerHTML=h;
+}
+
+function galHtml(uid,p){
+  const ids=Object.keys(p.tiles||{});
+  return '<div class="gal">'+ids.map(id=>{
+    const t=p.tiles[id];const s=src(t,id);
+    const th=thumbOf(uid,id);
+    const frame=th?'<img alt="" src="'+esc(th)+'">':s?(t.kind==='video'?'<video src="'+esc(s)+'#t=0.1" muted playsinline preload="metadata"></video>':'<img alt="" loading="lazy" src="'+esc(s)+'">'):'';
+    return '<button class="shot" data-view="'+esc(uid)+'|'+esc(id)+'"><div class="frame">'+frame+'</div><p><b>With '+esc(t.who)+'</b>'+esc(ptxt(id))+'</p></button>';
+  }).join('')+'</div>';
+}
+function myUploadsHtml(){
+  if(!Object.keys(S.tiles).length)return '<div class="empty">You have no uploads yet. Complete a square on your card and it appears here.</div>';
+  return '<section><h3>'+esc(S.name)+' <span class="hint">'+doneCount()+'/9</span></h3>'+galHtml(S.uid||'me',{tiles:S.tiles})+'</section>';
+}
+function plistHtml(){
+  const q=S.q.trim().toLowerCase();
+  let list=Object.entries(S.players).filter(([,p])=>p&&p.card&&Object.keys(p.tiles||{}).length&&(!q||String(p.name||'').toLowerCase().includes(q)));
+  list.sort((a,b)=>(isDone(b[1])-isDone(a[1]))||(isDone(a[1])&&isDone(b[1])?finishMs(a[1])-finishMs(b[1]):cnt(b[1])-cnt(a[1])));
+  if(!list.length)return '<div class="empty">'+(q?'No player matches that name.':'No uploads yet. Once guests complete squares, they show up here.')+'</div>';
+  const total=list.length;list=list.slice(0,100);
+  let h='<div class="rows">';
+  list.forEach(([uid,p])=>{
+    const o=S.open===uid;
+    h+='<div><button class="lrow" style="width:100%;text-align:left" data-m="open-player" data-uid="'+esc(uid)+'" aria-expanded="'+o+'"><span class="nm">'+esc(p.name||'Guest')+(isDone(p)?'<span class="pill">WON</span>':'')+'<small>'+cnt(p)+'/9 squares</small></span><span class="hint">'+(o?'Hide':'View')+'</span></button>'+(o?galHtml(uid,p):'')+'</div>';
+  });
+  h+='</div>';
+  if(total>100)h+='<p class="hint">Showing the first 100 of '+total+'. Search to narrow it down.</p>';
+  return h;
+}
+function adminUploadsHtml(){
+  return '<label for="srch">Find a player</label><input type="text" id="srch" placeholder="Search by name" value="'+esc(S.q)+'" autocomplete="off"><div id="plist">'+plistHtml()+'</div>';
+}
+
+function masterHtml(){
+  const all=Object.values(S.players).filter(p=>p&&p.card);
+  const dl=doneList();
+  let h='<div class="kpis"><div class="kpi"><b>'+all.length+'</b><span>Players</span></div><div class="kpi"><b>'+dl.length+'</b><span>Won (2 lines)</span></div><div class="kpi"><b>'+all.filter(p=>!isDone(p)&&cnt(p)>0).length+'</b><span>In progress</span></div></div>';
+  h+='<section class="panel"><h3>Winners</h3>';
+  if(!dl.length)h+='<p class="hint">Nobody has completed 2 lines yet. You will get an alert here the moment someone does.</p>';
+  else{
+    h+='<div class="rows">'+dl.slice(0,20).map(([uid,p],i)=>'<div class="lrow"><span class="rank r'+(i+1)+'">'+ord(i+1)+'</span><span class="nm">'+esc(p.name||'Guest')+'<small>Finished at '+esc(fmtT(finishMs(p)))+'</small></span><button class="btn small" data-m="open-player" data-uid="'+esc(uid)+'" data-go="1">View uploads</button></div>').join('')+'</div>';
+    if(dl.length>20)h+='<p class="hint">Top 20 of '+dl.length+' shown.</p>';
+  }
+  h+='<p class="hint">Order uses each phoneÃ¢â‚¬â„¢s clock at the moment of finishing. Check the photos before you announce a winner.</p></section>';
+  const prog=all.filter(p=>!isDone(p)&&cnt(p)>0).sort((a,b)=>(lineCount(b.card,b.tiles)-lineCount(a.card,a.tiles))||(cnt(b)-cnt(a))).slice(0,8);
+  if(prog.length)h+='<section class="panel"><h3>Closest to winning</h3><div class="rows">'+prog.map(p=>'<div class="lrow"><span class="nm">'+esc(p.name||'Guest')+'</span><span class="count" style="font-size:17px">'+lineCount(p.card,p.tiles)+'/2 lines • '+cnt(p)+'/9</span></div>').join('')+'</div></section>';
+  const u=S.storage;
+  h+='<section class="panel"><h3>Storage</h3>'+(u?'<div class="bar"><i style="width:'+Math.min(100,u.bytes/u.maxBytes*100)+'%"></i></div><p class="hint">'+(u.bytes/1048576).toFixed(0)+' MB of '+(u.maxBytes/1048576).toFixed(0)+' MB used Ã‚Â· '+u.files+' files</p>':'<p class="hint">Not loaded yet.</p>')+'<button class="btn ghost small" data-m="refresh-storage">Refresh</button></section>';
+  S.edit=S.edit||[...PROMPT.entries()].sort((a,b)=>a[0]-b[0]).map(([id,text])=>({id,text}));
+  h+='<section class="panel"><h3>Edit squares</h3><p class="hint">'+S.edit.length+' prompts in the pool (at least 9 needed). Players get 9 at random. Changes reach players within seconds. A removed prompt is swapped for a spare one on any card that held it.</p><div class="rows">'+
+    S.edit.map((x,i)=>'<div class="edrow"><span class="id">'+x.id+'</span><input type="text" maxlength="70" data-pi="'+i+'" aria-label="Prompt '+x.id+'" value="'+esc(x.text)+'"><button class="btn danger small" data-m="rm-prompt" data-i="'+i+'" aria-label="Remove prompt '+x.id+'">Remove</button></div>').join('')+'</div>'+
+    '<div class="edrow"><input type="text" id="newp" maxlength="70" placeholder="Add a new prompt" aria-label="New prompt"><button class="btn small" data-m="add-prompt">Add</button></div>'+
+    (S.editMsg?'<p class="err" role="alert">'+esc(S.editMsg)+'</p>':'')+
+    '<div class="actions"><button class="btn ghost" data-m="reset-prompts">Reset to defaults</button><button class="btn" data-m="save-prompts">Save prompts</button></div></section>';
+  return h;
+}
+
+function renderAlerts(){
+  const el=$('#alerts');
+  el.hidden=!S.alerts.length;
+  const dl=doneList();
+  el.innerHTML=S.alerts.map((a,i)=>{
+    const p=S.players[a.uid]||{};const r=dl.findIndex(x=>x[0]===a.uid)+1;
+    return '<div class="alert" role="alert"><div><b>'+esc(p.name||a.name||'A player')+'</b> completed 2 lines'+(r?' Ã‚Â· '+esc(ord(r))+' to finish':'')+'</div><div class="arow"><button class="btn" data-m="view-alert" data-i="'+i+'">View uploads</button><button class="btn ghost" data-m="dismiss-alert" data-i="'+i+'">Dismiss</button></div></div>';
+  }).join('');
+}
+function schedRender(){
+  clearTimeout(rt);
+  rt=setTimeout(()=>{renderAlerts();const a=document.activeElement;if(M||(a&&a.tagName==='INPUT'))return;render()},500);
+}
+function beep(){
+  try{const A=window.AudioContext||window.webkitAudioContext;const c=new A(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.15;o.start();setTimeout(()=>{try{o.stop();c.close()}catch(e){}},400)}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+}
+function showVictory(){
+  const v=$('#victory');v.hidden=false;
+  v.innerHTML='<div class="vbox"><p class="vname">'+esc(S.name)+'</p><h2><span>BINGOO,</span> please report to the mic point to claim your victory</h2><button class="btn" data-m="close-victory">Close</button></div>';
+  confetti();
+}
+
+/* ---------- tile modal ---------- */
+function openTile(id){M={id:+id,file:null,url:null,err:'',who:(S.tiles[id]&&S.tiles[id].who)||'',replacing:false,busy:false};drawModal()}
+function closeModal(){if(M&&M.url)try{URL.revokeObjectURL(M.url)}catch(e){}M=null;drawModal()}
+function drawModal(){
+  const m=$('#modal');
+  if(!M){m.hidden=true;m.innerHTML='';return}
+  m.hidden=false;
+  if(M.view){
+    const v=M.view;
+    m.innerHTML='<div class="sheet" role="dialog" aria-modal="true"><h2>With '+esc(v.who)+'</h2><p class="hint">'+esc(v.prompt)+'</p>'+
+      (v.src?(v.kind==='video'?'<video class="preview" controls playsinline src="'+esc(v.src)+'"></video>':'<img class="preview" alt="" src="'+esc(v.src)+'" data-fb="'+esc(v.fb||'')+'">'):'<p class="hint">This one was saved on the playerÃ¢â‚¬â„¢s own device only.</p>')+
+      '<div class="actions"><button class="btn ghost" data-act="close">Close</button></div></div>';
+    return;
+  }
+  const t=S.tiles[M.id],done=!!t&&!M.replacing;
+  let h='<div class="sheet" role="dialog" aria-modal="true"><h2>'+esc(ptxt(M.id))+'</h2>';
+  if(done){
+    const s=src(t,M.id);
+    h+='<p class="hint">Done with <b>'+esc(t.who)+'</b></p>'+(s?(t.kind==='video'?'<video class="preview" controls playsinline src="'+esc(s)+'"></video>':'<img class="preview" alt="" src="'+esc(s)+'" data-fb="'+esc(thumbOf(myKey(),M.id))+'">'):'');
+    h+='<div class="actions"><button class="btn ghost" data-act="replace">Replace</button><button class="btn danger" data-act="remove">Remove</button><button class="btn" data-act="close">Close</button></div>';
+  }else{
+    h+='<label for="who">Who is this?</label><input type="text" id="who" maxlength="40" placeholder="Their name" value="'+esc(M.who)+'">';
+    h+='<div class="pickrow"><button class="btn ghost" data-act="pick-photo">Take photo</button><button class="btn ghost" data-act="pick-video">Record video</button><button class="btn ghost" data-act="pick-file">From gallery</button></div>';
+    h+='<input class="pick" type="file" id="f-photo" accept="image/*" capture="environment" hidden><input class="pick" type="file" id="f-video" accept="video/*" capture="environment" hidden><input class="pick" type="file" id="f-file" accept="image/*,video/mp4,video/webm" hidden>';
+    if(M.url)h+=M.file.type.startsWith('video/')?'<video class="preview" controls playsinline src="'+esc(M.url)+'"></video>':'<img class="preview" alt="" src="'+esc(M.url)+'">';
+    else h+='<p class="hint">Add a photo or a short video of you with them. Videos must be MP4 or WebM and under 15 MB.</p>';
+    if(M.err)h+='<p class="err" role="alert">'+esc(M.err)+'</p>';
+    h+='<div class="actions"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="save"'+(M.busy?' disabled':'')+'>'+(M.busy?'SavingÃ¢â‚¬Â¦':'Save square')+'</button></div>';
+  }
+  m.innerHTML=h+'</div>';
+}
+
+async function shrink(file){
+  if(!file.type.startsWith('image/')||file.type==='image/gif')return file;
+  try{
+    const bmp=await createImageBitmap(file);const sc=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*sc));c.height=Math.max(1,Math.round(bmp.height*sc));
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.75));
+    return b&&b.size<file.size?b:file;
+  }catch(e){return file}
+}
+
+async function saveTile(){
+  const who=(M.who||'').trim();
+  if(!who){M.err='Add the name of the person you found.';drawModal();return}
+  if(!M.file){M.err='Add a photo or video first.';drawModal();return}
+  const dup=Object.entries(S.tiles).some(([id,t])=>+id!==M.id&&t.who.trim().toLowerCase()===who.toLowerCase());
+  if(dup){M.err='You already used '+who+' on another square. Find someone new!';drawModal();return}
+  M.busy=true;M.err='';drawModal();
+  const id=M.id,wasFull=lineCount(S.card,S.tiles)>=2,old=S.tiles[id];
+  try{
+    const blob=await shrink(M.file),type=blob.type||M.file.type;
+    if(!ALLOWED.includes(type))throw {code:'unsupported_type'};
+    const kind=type.startsWith('video/')?'video':'image';
+    if(blob.size>(kind==='video'?MAXV:MAXB))throw {code:'too_large'};
+    const th=await makeThumb(blob);
+    let t;
+    if(S.mode==='cloud'){const r=await api.assets.upload(blob,{type});t={assetId:r.id,kind,who,prompt:ptxt(id),at:new Date().toISOString()}}
+    else if(S.mode==='vercel'){
+      const data=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(new Error('read failed'));fr.readAsDataURL(blob)});
+      const r=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:(M.file&&M.file.name)||'upload',contentType:type,data,playerId:S.uid,squareId:String(id)})}).then(async x=>{const j=await x.json().catch(()=>({}));if(!x.ok)throw {code:j.error||'upload_failed'};return j});
+      t={url:r.url,kind,who,prompt:ptxt(id),at:new Date().toISOString()};
+      preview[id]={url:r.url};
+    }
+    else{t={kind,who,prompt:ptxt(id),at:new Date().toISOString()};preview[id]={url:URL.createObjectURL(blob)}}
+    S.tiles={...S.tiles,[id]:t};
+    if(th){TH[myKey()+'|'+id]=th;if(S.mode==='cloud')api.db.doc('players/'+S.uid+'/th/'+id).set({d:th}).catch(()=>{})}
+    const full=lineCount(S.card,S.tiles)>=2;
+    if(full&&!S.completedAt)S.completedAt=Date.now();
+    await persist();
+    if(S.mode==='cloud'&&old&&old.assetId)api.assets.delete(old.assetId).catch(()=>{});
+    if(M&&M.url)try{URL.revokeObjectURL(M.url)}catch(e){}
+    M=null;drawModal();render();
+    if(full&&!wasFull)showVictory();else toast('Square done');
+  }catch(e){
+    const c=e&&e.code;M.busy=false;
+    M.err=c==='unsupported_type'?'That file type isnÃ¢â‚¬â„¢t supported. Use a JPEG/PNG photo or an MP4/WebM video.':
+          c==='too_large'?'That file is too big. Videos must be under 15 MB, so try a shorter clip or a photo.':
+          c==='rate_limited'?'Too many uploads at once. Wait a few seconds and try again.':
+          c==='quota_or_state'?'The shared storage is full. Ask the host to clear space.':
+          'The upload failed. Check your connection and try again.';
+    drawModal();
+  }
+}
+async function removeTile(){
+  const id=M.id,t=S.tiles[id],next={...S.tiles};delete next[id];S.tiles=next;
+  delete TH[myKey()+'|'+id];if(S.mode==='cloud')api.db.doc('players/'+S.uid+'/th/'+id).delete().catch(()=>{});
+  if(lineCount(S.card,S.tiles)<2)S.completedAt=null;
+  await persist();
+  if(S.mode==='cloud'&&t&&t.assetId)api.assets.delete(t.assetId).catch(()=>{});
+  closeModal();render();
+}
+
+/* ---------- master actions ---------- */
+async function loadStorage(){
+  if(!api.assets)return;
+  try{const r=await api.assets.list();S.storage=r.usage}catch(e){}
+  if(S.tab==='master')render();
+}
+async function savePrompts(){
+  const items=S.edit.map(x=>({id:x.id,text:String(x.text||'').trim()}));
+  if(items.some(x=>!x.text)){S.editMsg='Every prompt needs some text. Fill in or remove the empty ones.';render();return}
+  if(items.length<9){S.editMsg='Keep at least 9 prompts so every card can be filled.';render();return}
+  try{
+    if(S.mode==='cloud'){
+      await api.db.doc('config/prompts').set({items,next:Math.max(NEXTID,...items.map(x=>x.id+1)),updatedAt:new Date().toISOString()});
+    }else{
+      await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items,next:Math.max(NEXTID,...items.map(x=>x.id+1))})}).then(r=>{if(!r.ok)throw new Error('save failed')});
+    }
+    S.editMsg='';S.edit=null;setPrompts(items.map(x=>[x.id,x.text]));toast('Prompts saved');reconcile();render();
+  }catch(e){S.editMsg='Could not save. Check your connection and try again.';render()}
+}
+function setPrompts(pairs){PROMPT=new Map(pairs)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const mm=e.target.closest('[data-m]');
+  if(mm){
+    const k=mm.dataset.m;
+    if(k==='close-victory'){$('#victory').hidden=true;$('#victory').innerHTML=''}
+    else if(k==='show-victory')showVictory();
+    else if(k==='open-player'){const u=mm.dataset.uid;S.open=(S.open===u&&!mm.dataset.go)?null:u;if(mm.dataset.go){S.tab='uploads';S.q=''}if(S.open)loadTh(S.open);render()}
+    else if(k==='view-alert'){const a=S.alerts[+mm.dataset.i];if(a){S.open=a.uid;loadTh(a.uid);S.tab='uploads';S.q='';S.alerts.splice(+mm.dataset.i,1);renderAlerts();render()}}
+    else if(k==='dismiss-alert'){S.alerts.splice(+mm.dataset.i,1);renderAlerts()}
+    else if(k==='refresh-storage')loadStorage();
+    else if(k==='add-prompt'){const el=$('#newp'),v=el.value.trim();if(!v)return;const id=NEXTID++;S.edit.push({id,text:v});S.editMsg='';render()}
+    else if(k==='rm-prompt'){S.edit.splice(+mm.dataset.i,1);S.editMsg='';render()}
+    else if(k==='reset-prompts'){S.edit=DEFAULTS.map((text,id)=>({id,text}));S.editMsg='';render()}
+    else if(k==='save-prompts')savePrompts();
+    return;
+  }
+  const a=e.target.closest('[data-act]');
+  if(a&&M){
+    const k=a.dataset.act;
+    if(k==='close')closeModal();
+    else if(k==='save')saveTile();
+    else if(k==='replace'){M.replacing=true;M.who=(S.tiles[M.id]||{}).who||'';drawModal()}
+    else if(k==='remove')removeTile();
+    else if(k==='pick-photo')$('#f-photo').click();
+    else if(k==='pick-video')$('#f-video').click();
+    else if(k==='pick-file')$('#f-file').click();
+    return;
+  }
+  if(e.target.id==='modal'){closeModal();return}
+  const tab=e.target.closest('[data-tab]');
+  if(tab){S.tab=tab.dataset.tab;try{history.replaceState(null,'','#'+S.tab)}catch(x){}render();if(S.tab==='master'&&!S.storage)loadStorage();return}
+  const tile=e.target.closest('[data-tile]');
+  if(tile){openTile(tile.dataset.tile);return}
+  const v=e.target.closest('[data-view]');
+  if(v){
+    const [uid,id]=v.dataset.view.split('|');
+    const p=(uid===S.uid||uid==='me')?{tiles:S.tiles}:S.players[uid];const t=p&&p.tiles&&p.tiles[id];
+    if(t){M={view:{who:t.who,prompt:ptxt(id),kind:t.kind,src:src(t,id),fb:thumbOf(uid,id)}};drawModal()}
+  }
+});
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.dataset&&t.dataset.fb&&t.getAttribute('src')!==t.dataset.fb)t.src=t.dataset.fb},true);
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(M&&t.id==='who')M.who=t.value;
+  else if(t.dataset&&t.dataset.pi!==undefined&&S.edit&&S.edit[+t.dataset.pi])S.edit[+t.dataset.pi].text=t.value;
+  else if(t.id==='srch'){S.q=t.value;const pl=$('#plist');if(pl)pl.innerHTML=plistHtml()}
+});
+document.addEventListener('change',e=>{
+  if(!M||!e.target.classList.contains('pick'))return;
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(!ALLOWED.includes(f.type)&&!f.type.startsWith('image/')){
+    M.err=f.type==='video/quicktime'?'iPhone .mov videos arenÃ¢â‚¬â„¢t supported. Take a photo instead, or share an MP4.':'That file type isnÃ¢â‚¬â„¢t supported. Use a photo or an MP4/WebM video.';
+    drawModal();return;
+  }
+  if(f.type.startsWith('video/')&&f.size>MAXV){M.err='That video is over 15 MB. Try a shorter clip or take a photo.';drawModal();return}
+  if(M.url)try{URL.revokeObjectURL(M.url)}catch(x){}
+  M.file=f;M.url=URL.createObjectURL(f);M.err='';drawModal();
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='nameForm')return;e.preventDefault();
+  const v=$('#nm').value.trim();if(!v)return;
+  S.name=v;S.card=S.card||newCard();persist();render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(M)closeModal();else if(!$('#victory').hidden){$('#victory').hidden=true}}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='card'||h==='uploads'||(h==='master'&&S.admin)){S.tab=h;render()}});
+
+/* ---------- toast + confetti ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},2800)}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=$('#fx'),x=c.getContext('2d'),dpr=window.devicePixelRatio||1;
+  c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.scale(dpr,dpr);
+  const cs=getComputedStyle(document.documentElement),cols=['--berry','--gold','--on-pine'].map(k=>cs.getPropertyValue(k).trim()||'#c33');
+  const ps=Array.from({length:150},()=>({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*14,vy:-Math.random()*15-4,s:5+Math.random()*6,r:Math.random()*6,c:cols[Math.floor(Math.random()*3)]}));
+  const t0=performance.now();
+  (function f(now){
+    x.clearRect(0,0,innerWidth,innerHeight);
+    ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});
+    if(now-t0<2600)requestAnimationFrame(f);else x.clearRect(0,0,innerWidth,innerHeight);
+  })(t0);
+}
+
+/* ---------- boot ---------- */
+function uid(){let id=localStorage.getItem('chb-uid');if(!id){id=(crypto&&crypto.randomUUID?crypto.randomUUID():('u_'+Math.random().toString(16).slice(2)+Date.now().toString(16)));localStorage.setItem('chb-uid',id)}return id}
+function applyOwn(d){
+  S.name=d.name||'';
+  S.card=Array.isArray(d.card)&&d.card.length===9?d.card.map(Number):null;
+  S.tiles=d.tiles&&typeof d.tiles==='object'?d.tiles:{};
+  S.completedAt=d.completedAt||null;
+}
+function loadLocal(){
+  try{const d=JSON.parse(localStorage.getItem('chb-local')||'null');if(d)applyOwn(d)}catch(e){}
+  if(S.name&&!S.card)S.card=newCard();
+  S.ready=true;S.cfgReady=true;render();
+}
+async function fetchJSON(url,opts){const r=await fetch(url,opts);const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.error)||('HTTP '+r.status));return j}
+function subConfig(){
+  if(S.mode==='vercel'){
+    fetchJSON('/api/config').then(d=>{
+      const it=((d&&d.items)||[]).filter(x=>x&&Number.isInteger(x.id)&&typeof x.text==='string'&&x.text.trim());
+      if(it.length>=9){setPrompts(it.map(x=>[x.id,x.text.trim()]));NEXTID=Math.max(NEXTID,Number(d.next)||0,...it.map(x=>x.id+1))}
+      else setPrompts(DEFAULTS.map((t,i)=>[i,t]));
+      S.cfgReady=true;reconcile();render();
+    }).catch(()=>{setPrompts(DEFAULTS.map((t,i)=>[i,t]));S.cfgReady=true;render()});
+    return;
+  }
+  api.db.doc('config/prompts').onSnapshot(s=>{
+    if(s.exists){
+      const it=((s.data()||{}).items||[]).filter(x=>x&&Number.isInteger(x.id)&&typeof x.text==='string'&&x.text.trim());
+      if(it.length>=9)setPrompts(it.map(x=>[x.id,x.text.trim()]));
+      NEXTID=Math.max(NEXTID,Number((s.data()||{}).next)||0,...it.map(x=>x.id+1));
+    }else setPrompts(DEFAULTS.map((t,i)=>[i,t]));
+    if(s.exists||!s.metadata.fromCache){S.cfgReady=true;reconcile();render()}
+  },()=>{S.cfgReady=true;render()});
+}
+let baseline=true;
+function subAll(){
+  if(S.mode==='vercel'){ pollAll(); return; }
+  api.db.collection('players').onSnapshot(snap=>{
+    const o={};snap.docs.forEach(d=>{o[d.id]=d.data()});S.players=o;
+    const quiet=baseline||snap.metadata.fromCache;
+    snap.docChanges().forEach(c=>{
+      if(c.type==='removed')return;
+      const id=c.doc.id,d=c.doc.data();
+      if(!isDone(d)){S.alerts=S.alerts.filter(a=>a.uid!==id);return}
+      if(!S.seen.has(id)){S.seen.add(id);if(!quiet&&id!==S.uid){S.alerts.push({uid:id,name:d.name});beep()}}
+    });
+    if(!snap.metadata.fromCache)baseline=false;
+    schedRender();
+  },()=>{});
+}
+async function pollAll(){
+  try{
+    const list=await fetchJSON('/api/players');
+    const o={};(list||[]).forEach(p=>{if(p&&p._id){p.tiles=p.tiles||{};o[p._id]=p}});
+    S.players=o;
+    Object.entries(o).forEach(([id,d])=>{
+      if(!isDone(d)){S.alerts=S.alerts.filter(a=>a.uid!==id);return}
+      if(!S.seen.has(id)){S.seen.add(id);if(!baseline&&id!==S.uid){S.alerts.push({uid:id,name:d.name});beep()}}
+    });
+    if(S.uid&&o[S.uid]&&!S._ownLoaded){applyOwn(o[S.uid]);S._ownLoaded=true}
+    baseline=false;schedRender();if(S.ready)render();
+  }catch(e){}
+  setTimeout(pollAll,5000);
+}
+S.seen=new Set();
+(async function boot(){
+  const h=location.hash.slice(1);if(h==='uploads'||h==='card')S.tab=h;
+  render();
+  const claude=window.claude;
+  // Vercel / normal web hosting mode (Node backend)
+  if(!claude||!claude.use){
+    S.mode='vercel';
+    S.uid=uid();
+    S.admin=new URLSearchParams(location.search).get('admin')==='1';
+    if(S.admin&&h!=='card'&&h!=='uploads')S.tab='master';
+    if(h==='master'&&S.admin)S.tab='master';
+    try{
+      const me=await fetchJSON('/api/players?id='+encodeURIComponent(S.uid));
+      if(me){ applyOwn(me); S._ownLoaded=true; }
+      else { loadLocal(); S._ownLoaded=false; }
+    }catch(e){
+      S.mode='local';
+      S.note='Backend not connected. Your card will stay on this device only.';
+      loadLocal(); return;
+    }
+    if(S.name && !S.card){ S.card=newCard(); persist(); }
+    S.ready=true;
+    subConfig();
+    if(S.admin) subAll();
+    reconcile(); render();
+    return;
+  }
+  let user=null,db=null,assets=null;
+  try{[user,db,assets]=await Promise.all([claude.use('user'),claude.use('db'),claude.use('assets')])}catch(e){}
+  const id=user?await user.id():null;
+  const canWrite=user?await user.can('data.write'):null;
+  S.admin=user?await user.canEdit():false;
+  api.db=db;api.assets=assets;S.uid=id;
+  if(S.admin&&h!=='card'&&h!=='uploads')S.tab='master';
+  if(h==='master'&&S.admin)S.tab='master';
+  if(!db||!id){S.note='Sign in to Claude to share your photos with the host. Until then your card stays on this device.';loadLocal();return}
+  if(canWrite===false||!assets){
+    S.note='You can play, but you don\'t have upload access, so your photos stay on this device. Ask the host for contributor access.';
+    loadLocal();subConfig();if(S.admin)subAll();return;
+  }
+  S.mode='cloud';
+  const timer=setTimeout(()=>{if(!S.ready||!S.cfgReady){S.loadNote='Still connecting. This is taking longer than usual.';render()}},10000);
+  const done=()=>{if(S.ready&&S.cfgReady)clearTimeout(timer);S.loadNote='';reconcile();render()};
+  subConfig();
+  db.collection('players/'+id+'/th').onSnapshot(sn=>{
+    sn.docs.forEach(d=>{const x=d.data();if(okTh(x))TH[id+'|'+d.id]=x.d});
+    sn.docChanges().forEach(c=>{if(c.type==='removed')delete TH[id+'|'+c.doc.id]});
+    schedRender();
+  },()=>{});
+  db.doc('players/'+id).onSnapshot(snap=>{
+    if(snap.metadata.hasPendingWrites)return;
+    if(snap.exists){applyOwn(snap.data());S.players[id]=snap.data();S.ready=true;done()}
+    else if(!snap.metadata.fromCache){S.ready=true;done()}
+  },()=>{S.note='Could not reach the shared card. Your photos may not save.';S.ready=true;S.cfgReady=true;render()});
+  if(S.admin){subAll();loadStorage()}
+})();
+</script>
+
+</body></html>
+
