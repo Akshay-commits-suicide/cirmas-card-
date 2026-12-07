@@ -10,5 +10,5 @@
     "@vercel/blob": "^2.4.0",
     "mongodb": "^6.22.0"
   },
-  "engines": { "node": "20.x" }
+  "engines": { "node": "26.x" }
 }
