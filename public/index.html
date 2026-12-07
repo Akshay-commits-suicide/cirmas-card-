@@ -1,4 +1,4 @@
-﻿<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Christmas Human Bingo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
@@ -123,7 +123,7 @@ const DEFAULTS=[
 "Loves Christmas cake","Can dance to any song","Has taken part in Secret Santa","Prefers gifts over money","Has travelled outside India",
 "Can speak more than 3 languages","Has decorated a Christmas tree","Is wearing something green","Has watched The Grinch","Has the same birth month as you",
 "Has made a Christmas star at home","Knows every word of Jingle Bells","Has been to Midnight Mass","Has gone carol singing door to door","Has baked a plum cake",
-"Is wearing a Santa hat or festive accessory","Can do their best Ã¢â‚¬Å“Ho ho hoÃ¢â‚¬Â","Has a pet","Has a Christmas playlist","Has re-gifted a present",
+"Is wearing a Santa hat or festive accessory","Can do their best “Ho ho ho”","Has a pet","Has a Christmas playlist","Has re-gifted a present",
 "Has a family Christmas tradition (ask what it is)","Has the same first-name initial as you","Loves hot chocolate","Has watched a Christmas movie this month",
 "Can wrap a gift in under a minute","Is the eldest sibling in their family"
 ];
@@ -223,7 +223,7 @@ function render(){
   if(S.tab==='card'&&S.card){
     const n=doneCount(),lc=lineCount(S.card,S.tiles),inl=new Set();
     LINES.forEach(l=>{if(l.every(i=>S.tiles[S.card[i]]))l.forEach(i=>inl.add(S.card[i]))});
-    h+='<section class="stats"><div class="row"><div class="count">'+lc+'/2<small>lines done â€¢ '+n+'/9 squares</small></div><div class="who">Playing as '+esc(S.name)+'</div></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="9" aria-valuenow="'+n+'"><i style="width:'+(n/9*100)+'%"></i></div></section>';
+    h+='<section class="stats"><div class="row"><div class="count">'+lc+'/2<small>lines done • '+n+'/9 squares</small></div><div class="who">Playing as '+esc(S.name)+'</div></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="9" aria-valuenow="'+n+'"><i style="width:'+(n/9*100)+'%"></i></div></section>';
     if(lc>=2)h+='<div class="panel won"><b>You completed 2 lines!</b><span>Report to the mic point to claim your victory.</span><button class="btn" data-m="show-victory">Show my victory screen</button></div>';
     h+='<div class="grid">'+S.card.map(id=>{
       const t=S.tiles[id];
@@ -231,7 +231,7 @@ function render(){
       const s=src(t,id);
       const th=thumbOf(myKey(),id);
       const m=th?'<img class="media" alt="" src="'+esc(th)+'">':s?(t.kind==='video'?'<video class="media" src="'+esc(s)+'#t=0.1" muted playsinline preload="metadata"></video>':'<img class="media" alt="" loading="lazy" src="'+esc(s)+'">'):'<span class="nomedia">'+esc(ptxt(id))+'</span>';
-      return '<button class="tile done'+(inl.has(+id)?' inline':'')+'" data-tile="'+id+'" aria-label="'+esc(ptxt(id))+', done with '+esc(t.who)+'">'+m+'<span class="tick">Ã¢Å“â€œ</span><span class="cap">'+esc(t.who)+'</span></button>';
+      return '<button class="tile done'+(inl.has(+id)?' inline':'')+'" data-tile="'+id+'" aria-label="'+esc(ptxt(id))+', done with '+esc(t.who)+'">'+m+'<span class="tick">✓</span><span class="cap">'+esc(t.who)+'</span></button>';
     }).join('')+'</div><p class="hint">Use a different person for every square.</p>';
   }else if(S.tab==='uploads')h+=S.admin?adminUploadsHtml():myUploadsHtml();
   else if(S.tab==='master'&&S.admin)h+=masterHtml();
@@ -280,11 +280,11 @@ function masterHtml(){
     h+='<div class="rows">'+dl.slice(0,20).map(([uid,p],i)=>'<div class="lrow"><span class="rank r'+(i+1)+'">'+ord(i+1)+'</span><span class="nm">'+esc(p.name||'Guest')+'<small>Finished at '+esc(fmtT(finishMs(p)))+'</small></span><button class="btn small" data-m="open-player" data-uid="'+esc(uid)+'" data-go="1">View uploads</button></div>').join('')+'</div>';
     if(dl.length>20)h+='<p class="hint">Top 20 of '+dl.length+' shown.</p>';
   }
-  h+='<p class="hint">Order uses each phoneÃ¢â‚¬â„¢s clock at the moment of finishing. Check the photos before you announce a winner.</p></section>';
+  h+='<p class="hint">Order uses each phone’s clock at the moment of finishing. Check the photos before you announce a winner.</p></section>';
   const prog=all.filter(p=>!isDone(p)&&cnt(p)>0).sort((a,b)=>(lineCount(b.card,b.tiles)-lineCount(a.card,a.tiles))||(cnt(b)-cnt(a))).slice(0,8);
   if(prog.length)h+='<section class="panel"><h3>Closest to winning</h3><div class="rows">'+prog.map(p=>'<div class="lrow"><span class="nm">'+esc(p.name||'Guest')+'</span><span class="count" style="font-size:17px">'+lineCount(p.card,p.tiles)+'/2 lines • '+cnt(p)+'/9</span></div>').join('')+'</div></section>';
   const u=S.storage;
-  h+='<section class="panel"><h3>Storage</h3>'+(u?'<div class="bar"><i style="width:'+Math.min(100,u.bytes/u.maxBytes*100)+'%"></i></div><p class="hint">'+(u.bytes/1048576).toFixed(0)+' MB of '+(u.maxBytes/1048576).toFixed(0)+' MB used Ã‚Â· '+u.files+' files</p>':'<p class="hint">Not loaded yet.</p>')+'<button class="btn ghost small" data-m="refresh-storage">Refresh</button></section>';
+  h+='<section class="panel"><h3>Storage</h3>'+(u?'<div class="bar"><i style="width:'+Math.min(100,u.bytes/u.maxBytes*100)+'%"></i></div><p class="hint">'+(u.bytes/1048576).toFixed(0)+' MB of '+(u.maxBytes/1048576).toFixed(0)+' MB used · '+u.files+' files</p>':'<p class="hint">Not loaded yet.</p>')+'<button class="btn ghost small" data-m="refresh-storage">Refresh</button></section>';
   S.edit=S.edit||[...PROMPT.entries()].sort((a,b)=>a[0]-b[0]).map(([id,text])=>({id,text}));
   h+='<section class="panel"><h3>Edit squares</h3><p class="hint">'+S.edit.length+' prompts in the pool (at least 9 needed). Players get 9 at random. Changes reach players within seconds. A removed prompt is swapped for a spare one on any card that held it.</p><div class="rows">'+
     S.edit.map((x,i)=>'<div class="edrow"><span class="id">'+x.id+'</span><input type="text" maxlength="70" data-pi="'+i+'" aria-label="Prompt '+x.id+'" value="'+esc(x.text)+'"><button class="btn danger small" data-m="rm-prompt" data-i="'+i+'" aria-label="Remove prompt '+x.id+'">Remove</button></div>').join('')+'</div>'+
@@ -300,7 +300,7 @@ function renderAlerts(){
   const dl=doneList();
   el.innerHTML=S.alerts.map((a,i)=>{
     const p=S.players[a.uid]||{};const r=dl.findIndex(x=>x[0]===a.uid)+1;
-    return '<div class="alert" role="alert"><div><b>'+esc(p.name||a.name||'A player')+'</b> completed 2 lines'+(r?' Ã‚Â· '+esc(ord(r))+' to finish':'')+'</div><div class="arow"><button class="btn" data-m="view-alert" data-i="'+i+'">View uploads</button><button class="btn ghost" data-m="dismiss-alert" data-i="'+i+'">Dismiss</button></div></div>';
+    return '<div class="alert" role="alert"><div><b>'+esc(p.name||a.name||'A player')+'</b> completed 2 lines'+(r?' · '+esc(ord(r))+' to finish':'')+'</div><div class="arow"><button class="btn" data-m="view-alert" data-i="'+i+'">View uploads</button><button class="btn ghost" data-m="dismiss-alert" data-i="'+i+'">Dismiss</button></div></div>';
   }).join('');
 }
 function schedRender(){
@@ -327,7 +327,7 @@ function drawModal(){
   if(M.view){
     const v=M.view;
     m.innerHTML='<div class="sheet" role="dialog" aria-modal="true"><h2>With '+esc(v.who)+'</h2><p class="hint">'+esc(v.prompt)+'</p>'+
-      (v.src?(v.kind==='video'?'<video class="preview" controls playsinline src="'+esc(v.src)+'"></video>':'<img class="preview" alt="" src="'+esc(v.src)+'" data-fb="'+esc(v.fb||'')+'">'):'<p class="hint">This one was saved on the playerÃ¢â‚¬â„¢s own device only.</p>')+
+      (v.src?(v.kind==='video'?'<video class="preview" controls playsinline src="'+esc(v.src)+'"></video>':'<img class="preview" alt="" src="'+esc(v.src)+'" data-fb="'+esc(v.fb||'')+'">'):'<p class="hint">This one was saved on the player’s own device only.</p>')+
       '<div class="actions"><button class="btn ghost" data-act="close">Close</button></div></div>';
     return;
   }
@@ -344,7 +344,7 @@ function drawModal(){
     if(M.url)h+=M.file.type.startsWith('video/')?'<video class="preview" controls playsinline src="'+esc(M.url)+'"></video>':'<img class="preview" alt="" src="'+esc(M.url)+'">';
     else h+='<p class="hint">Add a photo or a short video of you with them. Videos must be MP4 or WebM and under 15 MB.</p>';
     if(M.err)h+='<p class="err" role="alert">'+esc(M.err)+'</p>';
-    h+='<div class="actions"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="save"'+(M.busy?' disabled':'')+'>'+(M.busy?'SavingÃ¢â‚¬Â¦':'Save square')+'</button></div>';
+    h+='<div class="actions"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-act="save"'+(M.busy?' disabled':'')+'>'+(M.busy?'Saving…':'Save square')+'</button></div>';
   }
   m.innerHTML=h+'</div>';
 }
@@ -377,8 +377,9 @@ async function saveTile(){
     let t;
     if(S.mode==='cloud'){const r=await api.assets.upload(blob,{type});t={assetId:r.id,kind,who,prompt:ptxt(id),at:new Date().toISOString()}}
     else if(S.mode==='vercel'){
-      const data=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(new Error('read failed'));fr.readAsDataURL(blob)});
-      const r=await fetch('/api/upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:(M.file&&M.file.name)||'upload',contentType:type,data,playerId:S.uid,squareId:String(id)})}).then(async x=>{const j=await x.json().catch(()=>({}));if(!x.ok)throw {code:j.error||'upload_failed'};return j});
+      const {upload}=await import('https://esm.sh/@vercel/blob@2.4.0/client');
+      const ext=(type.split('/')[1]||'bin').replace('jpeg','jpg');
+      const r=await upload('bingo/'+S.uid+'/'+id+'-'+Date.now()+'.'+ext,blob,{access:'public',handleUploadUrl:'/api/upload',contentType:type,clientPayload:JSON.stringify({playerId:S.uid,squareId:String(id)})}).catch(e=>{throw {code:'upload_failed',msg:e&&e.message}});
       t={url:r.url,kind,who,prompt:ptxt(id),at:new Date().toISOString()};
       preview[id]={url:r.url};
     }
@@ -394,7 +395,7 @@ async function saveTile(){
     if(full&&!wasFull)showVictory();else toast('Square done');
   }catch(e){
     const c=e&&e.code;M.busy=false;
-    M.err=c==='unsupported_type'?'That file type isnÃ¢â‚¬â„¢t supported. Use a JPEG/PNG photo or an MP4/WebM video.':
+    M.err=c==='unsupported_type'?'That file type isn’t supported. Use a JPEG/PNG photo or an MP4/WebM video.':
           c==='too_large'?'That file is too big. Videos must be under 15 MB, so try a shorter clip or a photo.':
           c==='rate_limited'?'Too many uploads at once. Wait a few seconds and try again.':
           c==='quota_or_state'?'The shared storage is full. Ask the host to clear space.':
@@ -484,7 +485,7 @@ document.addEventListener('change',e=>{
   if(!M||!e.target.classList.contains('pick'))return;
   const f=e.target.files&&e.target.files[0];if(!f)return;
   if(!ALLOWED.includes(f.type)&&!f.type.startsWith('image/')){
-    M.err=f.type==='video/quicktime'?'iPhone .mov videos arenÃ¢â‚¬â„¢t supported. Take a photo instead, or share an MP4.':'That file type isnÃ¢â‚¬â„¢t supported. Use a photo or an MP4/WebM video.';
+    M.err=f.type==='video/quicktime'?'iPhone .mov videos aren’t supported. Take a photo instead, or share an MP4.':'That file type isn’t supported. Use a photo or an MP4/WebM video.';
     drawModal();return;
   }
   if(f.type.startsWith('video/')&&f.size>MAXV){M.err='That video is over 15 MB. Try a shorter clip or take a photo.';drawModal();return}

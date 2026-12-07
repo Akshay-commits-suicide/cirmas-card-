@@ -1,4 +1,4 @@
-﻿import { getDb, json, readJson, getId } from "../lib/api.js";
+import { getDb, json, readJson, getId } from "../lib/api.js";
 
 // Stores per-player state: name, card (prompt ids), tiles (who+photo url per square), completedAt
 export default async function handler(req, res) {
