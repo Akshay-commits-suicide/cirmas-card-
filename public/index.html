@@ -119,13 +119,37 @@ input[type=text]{width:100%;font:inherit;padding:10px 12px;border-radius:10px;bo
 
 <script>
 const DEFAULTS=[
-"Born in December","Has never watched Home Alone","Can sing a Christmas carol","Is wearing something red","Has met Santa at a mall",
-"Loves Christmas cake","Can dance to any song","Has taken part in Secret Santa","Prefers gifts over money","Has travelled outside India",
-"Can speak more than 3 languages","Has decorated a Christmas tree","Is wearing something green","Has watched The Grinch","Has the same birth month as you",
-"Has made a Christmas star at home","Knows every word of Jingle Bells","Has been to Midnight Mass","Has gone carol singing door to door","Has baked a plum cake",
-"Is wearing a Santa hat or festive accessory","Can do their best “Ho ho ho”","Has a pet","Has a Christmas playlist","Has re-gifted a present",
-"Has a family Christmas tradition (ask what it is)","Has the same first-name initial as you","Loves hot chocolate","Has watched a Christmas movie this month",
-"Can wrap a gift in under a minute","Is the eldest sibling in their family"
+"Born in December",
+"Has never watched Home Alone",
+"Has watched atleast one Harry Potter movie",
+"Is wearing something red",
+"Has met Santa at a mall",
+"Loves plum cake",
+"Has gone with a Christmas Carol in their hometown",
+"Has taken part in Secret Santa",
+"Prefers gifts over money",
+"Has travelled outside India",
+"Can speak more than 2 languages",
+"Has decorated a Christmas tree",
+"Is wearing something green",
+"Has watched The Hangover movie(any part)",
+"Has the same birth month as you",
+"Has made a Christmas star at home",
+"Knows every word of Jingle Bells",
+"Has been to last year's christmas program in our college",
+"Has seen and danced with carol singing when they came to your home",
+"Has had wine with plum cake on Christmas",
+"Is wearing a Santa hat or festive accessory",
+"Can assemble a plastic christmas tree all on their own",
+"Has a pet",
+"Loves Waffles",
+"Is still holding on to a gift given to them during previous Christmas",
+"Has a family Christmas tradition for Christmas (ask what it is)",
+"Has the same first-name initial as you",
+"Loves hot chocolate",
+"Has watched a Christmas movie this month",
+"Can wrap a gift in under a minute",
+"Is the eldest sibling in their family"
 ];
 let PROMPT=new Map(DEFAULTS.map((t,i)=>[i,t])),NEXTID=DEFAULTS.length;
 const ptxt=id=>PROMPT.get(+id)||'';
@@ -144,8 +168,8 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const newCard=()=>shuffle([...PROMPT.keys()]).slice(0,9);
 const doneCount=()=>S.card?S.card.filter(id=>S.tiles[id]).length:0;
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-const lineCount=(card,tiles)=>Array.isArray(card)&&card.length===9&&tiles?LINES.filter(l=>l.every(i=>tiles[card[i]])).length:0;
-const isDone=p=>!!p&&lineCount(p.card,p.tiles)>=2;
+const filled=(card,tiles)=>Array.isArray(card)&&card.length===9&&tiles?card.filter(id=>tiles[id]).length:0;
+const isDone=p=>!!p&&filled(p.card,p.tiles)>=9;
 const cnt=p=>p&&Array.isArray(p.card)&&p.tiles?p.card.filter(id=>p.tiles[id]).length:0;
 const finishMs=p=>p.completedAt||Date.parse(p.updatedAt)||0;
 const doneList=()=>Object.entries(S.players).filter(([,p])=>isDone(p)).sort((a,b)=>finishMs(a[1])-finishMs(b[1]));
@@ -198,7 +222,7 @@ function reconcile(){
   const valid=new Set(PROMPT.keys()),seen=new Set();let changed=false;
   let card=S.card.map(id=>{if(valid.has(id)&&!seen.has(id)){seen.add(id);return id}changed=true;return null});
   if(changed){const spare=shuffle([...valid].filter(i=>!seen.has(i)));card=card.map(id=>id===null?spare.pop():id).filter(id=>id!==undefined);if(card.length===9)S.card=card;else changed=false}
-  if(lineCount(S.card,S.tiles)<2&&S.completedAt){S.completedAt=null;changed=true}
+  if(filled(S.card,S.tiles)<9&&S.completedAt){S.completedAt=null;changed=true}
   if(changed&&S.name){persist();render()}
 }
 
@@ -212,7 +236,7 @@ function tabsHtml(){
 function render(){
   const app=$('#app');
   if(!S.ready||!S.cfgReady){app.innerHTML='<div class="skeleton"></div>'+(S.loadNote?'<p class="hint">'+esc(S.loadNote)+'</p>':'');return}
-  let h='<header><h1>Christmas <span>Human</span> Bingo</h1><p class="lead">Find someone who matches each square. Tap the square, then add a photo or video of the two of you. Complete any 2 lines (rows, columns or diagonals) to win.</p></header>';
+  let h='<header><h1>Christmas <span>Human</span> Bingo</h1><p class="lead">Find someone who matches each square. Tap the square, then add a photo or video of the two of you. Fill all 9 squares of your card to win.</p></header>';
   if(S.note)h+='<div class="notice">'+esc(S.note)+'</div>';
   const needName=!S.name;
   if(!needName||S.admin)h+=tabsHtml();
@@ -221,10 +245,10 @@ function render(){
     app.innerHTML=h;return;
   }
   if(S.tab==='card'&&S.card){
-    const n=doneCount(),lc=lineCount(S.card,S.tiles),inl=new Set();
+    const n=doneCount(),inl=new Set();
     LINES.forEach(l=>{if(l.every(i=>S.tiles[S.card[i]]))l.forEach(i=>inl.add(S.card[i]))});
-    h+='<section class="stats"><div class="row"><div class="count">'+lc+'/2<small>lines done • '+n+'/9 squares</small></div><div class="who">Playing as '+esc(S.name)+'</div></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="9" aria-valuenow="'+n+'"><i style="width:'+(n/9*100)+'%"></i></div></section>';
-    if(lc>=2)h+='<div class="panel won"><b>You completed 2 lines!</b><span>Report to the mic point to claim your victory.</span><button class="btn" data-m="show-victory">Show my victory screen</button></div>';
+    h+='<section class="stats"><div class="row"><div class="count">'+n+'/9<small>squares filled</small></div><div class="who">Playing as '+esc(S.name)+'</div></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="9" aria-valuenow="'+n+'"><i style="width:'+(n/9*100)+'%"></i></div></section>';
+    if(n>=9)h+='<div class="panel won"><b>You filled the whole card!</b><span>Report to the mic point to claim your victory.</span><button class="btn" data-m="show-victory">Show my victory screen</button></div>';
     h+='<div class="grid">'+S.card.map(id=>{
       const t=S.tiles[id];
       if(!t)return '<button class="tile" data-tile="'+id+'">'+esc(ptxt(id))+'</button>';
@@ -273,16 +297,16 @@ function adminUploadsHtml(){
 function masterHtml(){
   const all=Object.values(S.players).filter(p=>p&&p.card);
   const dl=doneList();
-  let h='<div class="kpis"><div class="kpi"><b>'+all.length+'</b><span>Players</span></div><div class="kpi"><b>'+dl.length+'</b><span>Won (2 lines)</span></div><div class="kpi"><b>'+all.filter(p=>!isDone(p)&&cnt(p)>0).length+'</b><span>In progress</span></div></div>';
+  let h='<div class="kpis"><div class="kpi"><b>'+all.length+'</b><span>Players</span></div><div class="kpi"><b>'+dl.length+'</b><span>Won (full card)</span></div><div class="kpi"><b>'+all.filter(p=>!isDone(p)&&cnt(p)>0).length+'</b><span>In progress</span></div></div>';
   h+='<section class="panel"><h3>Winners</h3>';
-  if(!dl.length)h+='<p class="hint">Nobody has completed 2 lines yet. You will get an alert here the moment someone does.</p>';
+  if(!dl.length)h+='<p class="hint">Nobody has filled a full card yet. You will get an alert here the moment someone does.</p>';
   else{
     h+='<div class="rows">'+dl.slice(0,20).map(([uid,p],i)=>'<div class="lrow"><span class="rank r'+(i+1)+'">'+ord(i+1)+'</span><span class="nm">'+esc(p.name||'Guest')+'<small>Finished at '+esc(fmtT(finishMs(p)))+'</small></span><button class="btn small" data-m="open-player" data-uid="'+esc(uid)+'" data-go="1">View uploads</button></div>').join('')+'</div>';
     if(dl.length>20)h+='<p class="hint">Top 20 of '+dl.length+' shown.</p>';
   }
   h+='<p class="hint">Order uses each phone’s clock at the moment of finishing. Check the photos before you announce a winner.</p></section>';
-  const prog=all.filter(p=>!isDone(p)&&cnt(p)>0).sort((a,b)=>(lineCount(b.card,b.tiles)-lineCount(a.card,a.tiles))||(cnt(b)-cnt(a))).slice(0,8);
-  if(prog.length)h+='<section class="panel"><h3>Closest to winning</h3><div class="rows">'+prog.map(p=>'<div class="lrow"><span class="nm">'+esc(p.name||'Guest')+'</span><span class="count" style="font-size:17px">'+lineCount(p.card,p.tiles)+'/2 lines • '+cnt(p)+'/9</span></div>').join('')+'</div></section>';
+  const prog=all.filter(p=>!isDone(p)&&cnt(p)>0).sort((a,b)=>cnt(b)-cnt(a)).slice(0,8);
+  if(prog.length)h+='<section class="panel"><h3>Closest to winning</h3><div class="rows">'+prog.map(p=>'<div class="lrow"><span class="nm">'+esc(p.name||'Guest')+'</span><span class="count" style="font-size:17px">'+cnt(p)+'/9 squares</span></div>').join('')+'</div></section>';
   const u=S.storage;
   h+='<section class="panel"><h3>Storage</h3>'+(u?'<div class="bar"><i style="width:'+Math.min(100,u.bytes/u.maxBytes*100)+'%"></i></div><p class="hint">'+(u.bytes/1048576).toFixed(0)+' MB of '+(u.maxBytes/1048576).toFixed(0)+' MB used · '+u.files+' files</p>':'<p class="hint">Not loaded yet.</p>')+'<button class="btn ghost small" data-m="refresh-storage">Refresh</button></section>';
   S.edit=S.edit||[...PROMPT.entries()].sort((a,b)=>a[0]-b[0]).map(([id,text])=>({id,text}));
@@ -300,7 +324,7 @@ function renderAlerts(){
   const dl=doneList();
   el.innerHTML=S.alerts.map((a,i)=>{
     const p=S.players[a.uid]||{};const r=dl.findIndex(x=>x[0]===a.uid)+1;
-    return '<div class="alert" role="alert"><div><b>'+esc(p.name||a.name||'A player')+'</b> completed 2 lines'+(r?' · '+esc(ord(r))+' to finish':'')+'</div><div class="arow"><button class="btn" data-m="view-alert" data-i="'+i+'">View uploads</button><button class="btn ghost" data-m="dismiss-alert" data-i="'+i+'">Dismiss</button></div></div>';
+    return '<div class="alert" role="alert"><div><b>'+esc(p.name||a.name||'A player')+'</b> filled the whole card'+(r?' · '+esc(ord(r))+' to finish':'')+'</div><div class="arow"><button class="btn" data-m="view-alert" data-i="'+i+'">View uploads</button><button class="btn ghost" data-m="dismiss-alert" data-i="'+i+'">Dismiss</button></div></div>';
   }).join('');
 }
 function schedRender(){
@@ -367,7 +391,7 @@ async function saveTile(){
   const dup=Object.entries(S.tiles).some(([id,t])=>+id!==M.id&&t.who.trim().toLowerCase()===who.toLowerCase());
   if(dup){M.err='You already used '+who+' on another square. Find someone new!';drawModal();return}
   M.busy=true;M.err='';drawModal();
-  const id=M.id,wasFull=lineCount(S.card,S.tiles)>=2,old=S.tiles[id];
+  const id=M.id,wasFull=filled(S.card,S.tiles)>=9,old=S.tiles[id];
   try{
     const blob=await shrink(M.file),type=blob.type||M.file.type;
     if(!ALLOWED.includes(type))throw {code:'unsupported_type'};
@@ -386,7 +410,7 @@ async function saveTile(){
     else{t={kind,who,prompt:ptxt(id),at:new Date().toISOString()};preview[id]={url:URL.createObjectURL(blob)}}
     S.tiles={...S.tiles,[id]:t};
     if(th){TH[myKey()+'|'+id]=th;if(S.mode==='cloud')api.db.doc('players/'+S.uid+'/th/'+id).set({d:th}).catch(()=>{})}
-    const full=lineCount(S.card,S.tiles)>=2;
+    const full=filled(S.card,S.tiles)>=9;
     if(full&&!S.completedAt)S.completedAt=Date.now();
     await persist();
     if(S.mode==='cloud'&&old&&old.assetId)api.assets.delete(old.assetId).catch(()=>{});
@@ -406,7 +430,7 @@ async function saveTile(){
 async function removeTile(){
   const id=M.id,t=S.tiles[id],next={...S.tiles};delete next[id];S.tiles=next;
   delete TH[myKey()+'|'+id];if(S.mode==='cloud')api.db.doc('players/'+S.uid+'/th/'+id).delete().catch(()=>{});
-  if(lineCount(S.card,S.tiles)<2)S.completedAt=null;
+  if(filled(S.card,S.tiles)<9)S.completedAt=null;
   await persist();
   if(S.mode==='cloud'&&t&&t.assetId)api.assets.delete(t.assetId).catch(()=>{});
   closeModal();render();
